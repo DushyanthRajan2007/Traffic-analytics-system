@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+<div class="main">
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+<h3>Traffic Analytics</h3>
+
+<p class="side-title">OVERVIEW</p>
+<a href="dashboard.html"><i class="fas fa-home"></i><span>Dashboard</span></a>
+
+<p class="side-title">ANALYTICS</p>
+<a href="graphs.html"><i class="fas fa-chart-bar"></i><span>Graphs</span></a>
+<a href="map.html"><i class="fas fa-map"></i><span>Map</span></a>
+<a href="heatmap.html"><i class="fas fa-fire"></i><span>Heatmap</span></a>
+<a href="insights.html"><i class="fas fa-lightbulb"></i><span>Insights</span></a>
+
+<p class="side-title">DATA</p>
+<a href="dataset.html"><i class="fas fa-table"></i><span>Dataset</span></a>
+<a href="filter.html"><i class="fas fa-filter"></i><span>Filter</span></a>
+<a href="report.html"><i class="fas fa-file"></i><span>Reports</span></a>
+<a href="export.html"><i class="fas fa-download"></i><span>Export</span></a>
+</div>
+
+<div class="content">
+<div class="topbar">
+   <span onclick="toggleSidebar()">☰</span>
+  <button onclick="toggleDark()">🌙</button>
+<span class="toggle-btn" onclick="toggleSidebar()">☰</span>
+<h3>Dashboard</h3>
+</div>
+
+<div id="stats" class="grid"></div>
+
+<div class="grid">
+<div class="chart-box"><canvas id="barChart"></canvas></div>
+<div class="chart-box"><canvas id="pieChart"></canvas></div>
+</div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+function toggleSidebar(){
+document.getElementById("sidebar").classList.toggle("collapsed");
+}
+
+fetch('data.csv').then(r=>r.text()).then(data=>{
+let rows=data.trim().split('\n').slice(1);
+let c={High:0,Medium:0,Low:0};
+
+rows.forEach(r=>{
+let col=r.split(',');
+c[col[2]]++;
+});
+
+stats.innerHTML=`
+<div class="card"><h4>Total</h4><h2>${rows.length}</h2></div>
+<div class="card"><h4>High</h4><h2>${c.High}</h2></div>
+<div class="card"><h4>Medium</h4><h2>${c.Medium}</h2></div>
+<div class="card"><h4>Low</h4><h2>${c.Low}</h2></div>
+`;
+
+new Chart(barChart,{
+type:'bar',
+data:{labels:["High","Medium","Low"],
+datasets:[{data:[c.High,c.Medium,c.Low]}]},
+options:{responsive:true,maintainAspectRatio:false}
+});
+
+new Chart(pieChart,{
+type:'doughnut',
+data:{labels:["High","Medium","Low"],
+datasets:[{data:[c.High,c.Medium,c.Low]}]},
+options:{responsive:true,maintainAspectRatio:false}
+});
+});
+</script>
+
+</body>
+</html>
